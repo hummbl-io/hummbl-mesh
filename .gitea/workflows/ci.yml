@@ -1,0 +1,28 @@
+name: hummbl-mesh Gitea CI
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+
+jobs:
+  docs-lifecycle:
+    runs-on: self-hosted
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate docs lifecycle surface
+        shell: powershell
+        run: |
+          foreach ($path in @("README.md", "CLAUDE.md", "LICENSE")) {
+            if (-not (Test-Path $path)) { throw "Missing required root file: $path" }
+          }
+          Select-String -Path README.md -Pattern "Extraction status" -Quiet | ForEach-Object { if (-not $_) { throw "README missing lifecycle status" } }
+          Select-String -Path CLAUDE.md -Pattern "Python 3.11" -Quiet | ForEach-Object { if (-not $_) { throw "CLAUDE.md missing Python convention" } }
+          $tracked = git ls-files
+          $forbidden = $tracked | Where-Object { $_ -match '(^|/)(\.env|.+\.(pem|key))$' } | Select-Object -First 1
+          if ($forbidden) { throw "Forbidden secret-like tracked file present: $forbidden" }
+          "docs lifecycle validation passed"
