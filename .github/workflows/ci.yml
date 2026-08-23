@@ -1,10 +1,10 @@
-name: hummbl-mesh Gitea CI
+name: hummbl-mesh CI
 
 on:
   pull_request:
-    branches: [master]
+    branches: [main]
   push:
-    branches: [master]
+    branches: [main]
 
 jobs:
   docs-lifecycle:
