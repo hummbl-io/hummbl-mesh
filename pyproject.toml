@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hummbl-mesh"
+version = "0.2.0"
+description = "Multi-machine agent coordination with transport-agnostic umbrella for decentralized comms."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.11"
+authors = [{name = "HUMMBL, LLC"}]
+keywords = ["mesh", "decentralized", "lora", "meshtastic", "fleet", "coordination"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: Microsoft :: Windows",
+]
+
+# Zero third-party runtime dependencies — stdlib only.
+# Optional transport adapters load their deps via importlib at runtime.
+[project.optional-dependencies]
+meshtastic = ["meshtastic>=2.3.0"]
+ble = ["bleak>=0.21.0"]
+serial = ["pyserial>=3.5"]
+reticulum = ["rns>=0.9.0"]
+dev = ["pytest>=8.0", "pytest-cov>=4.0"]
+
+[project.scripts]
+hummbl-umbrella = "hummbl_mesh.umbrella.daemon:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
