@@ -38,7 +38,13 @@ Agents coordinate via the coordination bus for:
 - Config drift alerts
 - Fleet health reports
 
-Bus identity: `claude-code` (no parentheticals)
+Post to the bus using the invoking agent's evidenced canonical identity
+(bare name only, no parentheticals). Do not infer identity or permission
+from a product or model. The approved sender roster lives at
+`~/.agents/rules/agent-roster.md`. If your identity is not on the roster,
+do not post — escalate to the operator. Follow current fleet instructions
+for the canonical bus wrapper, host, surface, and lane fields. Post only
+when the operator's current scope permits.
 
 ## Conventions
 
