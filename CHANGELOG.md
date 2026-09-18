@@ -59,5 +59,5 @@ Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   (SHA-pinned checkout, self-hosted runner, PowerShell).
 - `.gitea/workflows/ci.yml` — Gitea CI for bidirectional CI (Python 3.11,
   ruff, mypy, pytest — all continue-on-error).
-- `docs/AUDIT-2026-08-23.md` — fleet audit documenting skeleton state and
+- `docs/audits/AUDIT-2026-08-23.md` — fleet audit documenting skeleton state and
   README drift (references 8 files that don't exist yet).
