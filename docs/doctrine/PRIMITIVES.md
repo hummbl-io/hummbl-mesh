@@ -125,5 +125,5 @@ MBP (MacBook Pro M2)          -- Development, orchestration
 
 - `README.md` — repo overview and structure
 - `DOCTRINE.md` — design principles and boundaries
-- `ROADMAP.md` — development phases
-- `docs/AUDIT-2026-08-23.md` — skeleton-state audit
+- `docs/architecture/ROADMAP.md` — development phases
+- `docs/audits/AUDIT-2026-08-23.md` — skeleton-state audit

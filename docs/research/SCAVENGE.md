@@ -20,8 +20,8 @@ extract code out of this repo — extract founder-mode scripts *into* this repo.
 - README with honest extraction-status marker
 - CI workflows (GitHub Actions + Gitea)
 - Dual license (MIT OR Apache-2.0)
-- Planned modules: M1-M6 (see PRIMITIVES.md and ROADMAP.md)
-- Prior audit: `docs/AUDIT-2026-08-23.md`
+- Planned modules: M1-M6 (see `docs/doctrine/PRIMITIVES.md` and `docs/architecture/ROADMAP.md`)
+- Prior audit: `docs/audits/AUDIT-2026-08-23.md`
 
 ## What's not here (yet)
 

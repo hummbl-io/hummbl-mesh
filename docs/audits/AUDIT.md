@@ -95,7 +95,7 @@ SECURITY.md                   — vulnerability reporting policy
 
 ## Recommendations
 
-1. **Implement source modules** per ROADMAP.md Phase 1 (M1-M2 first).
+1. **Implement source modules** per `docs/architecture/ROADMAP.md` Phase 1 (M1-M2 first).
 2. **Add `pyproject.toml`** with package metadata, zero runtime deps, and
    `[test]` extras.
 3. **Add `CODEOWNERS`** for governance completeness.
