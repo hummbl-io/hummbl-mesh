@@ -1,0 +1,299 @@
+{
+  "title": "HUMMBL Mesh Topology & Fleet Control",
+  "version": "0.1.0",
+  "nodes": [
+    {
+      "id": "nodezero",
+      "name": "nodezero",
+      "role": "Primary Inference & 24/7 Fleet Coordinator",
+      "hardware": "Apple Mac Mini M4 Pro",
+      "arch": "aarch64 (Darwin 24.x)",
+      "memory": "64 GB Unified Memory (273 GB/s bandwidth)",
+      "storage": "2 TB NVMe SSD",
+      "accelerator": "16-core Neural Engine / 20-core GPU",
+      "tailscale_ip": "100.82.14.10",
+      "status": "ONLINE",
+      "uptime": "99.98%",
+      "workloads": [
+        "vLLM Local Server",
+        "Continuous CI Runner",
+        "Cognitive Ledger Primary",
+        "Coordination Bus Host",
+        "Background Sync"
+      ],
+      "affinity_tags": [
+        "inference",
+        "ci",
+        "services",
+        "clp",
+        "bus",
+        "arm64",
+        "darwin"
+      ],
+      "tools": {
+        "python": "3.11.9",
+        "node": "v22.4.1",
+        "git": "2.46.0",
+        "claude": "v1.0.12",
+        "gemini": "v0.8.2",
+        "uv": "0.4.15",
+        "rust": "1.81.0",
+        "docker": "27.2.0"
+      }
+    },
+    {
+      "id": "anvil",
+      "name": "anvil (Workstation)",
+      "role": "High-Throughput GPU Compute & Heavy Training",
+      "hardware": "Custom AMD Ryzen 9 5900X (12C/24T)",
+      "arch": "x86_64 (Windows 11 Pro 23H2)",
+      "memory": "64 GB DDR4-3600 RAM",
+      "storage": "4 TB PCIe 4.0 NVMe RAID-0",
+      "accelerator": "NVIDIA GeForce RTX 3080 Ti (12GB GDDR6X, CUDA 12.6, TensorRT)",
+      "tailscale_ip": "100.82.14.20",
+      "status": "ONLINE",
+      "uptime": "99.91%",
+      "workloads": [
+        "CUDA Kernel Compilations",
+        "Heavy LLM Quantization & Fine-Tuning",
+        "Factorio System Simulation",
+        "Antigravity Dev Host",
+        "Local Vector Embeddings"
+      ],
+      "affinity_tags": [
+        "cuda",
+        "gpu",
+        "training",
+        "tensorrt",
+        "windows",
+        "x86_64",
+        "heavy-compute"
+      ],
+      "tools": {
+        "python": "3.11.9",
+        "node": "v22.4.1",
+        "git": "2.46.0",
+        "claude": "v1.0.12",
+        "gemini": "v0.8.2",
+        "uv": "0.4.15",
+        "rust": "1.81.0",
+        "docker": "27.2.0"
+      }
+    },
+    {
+      "id": "mbp-m2",
+      "name": "mbp-m2 (Operator Station)",
+      "role": "Interactive Orchestrator & Mobile Dev Control",
+      "hardware": "Apple MacBook Pro 16\" M2 Max",
+      "arch": "aarch64 (Darwin 24.x)",
+      "memory": "32 GB Unified Memory",
+      "storage": "1 TB NVMe SSD",
+      "accelerator": "38-core GPU / 16-core Neural Engine",
+      "tailscale_ip": "100.82.14.30",
+      "status": "ONLINE",
+      "uptime": "98.50%",
+      "workloads": [
+        "Interactive Agent Sessions",
+        "Operator Review Surface",
+        "Swift / Native UI Compilations",
+        "Mesh Swarm Dispatch Initiation"
+      ],
+      "affinity_tags": [
+        "interactive",
+        "operator",
+        "mobile",
+        "darwin",
+        "arm64",
+        "ui"
+      ],
+      "tools": {
+        "python": "3.11.9",
+        "node": "v22.4.1",
+        "git": "2.46.0",
+        "claude": "v1.0.12",
+        "gemini": "v0.8.2",
+        "uv": "0.4.15",
+        "rust": "1.81.0",
+        "docker": "27.2.0"
+      }
+    },
+    {
+      "id": "jetson-edge",
+      "name": "jetson-edge (Sentinel)",
+      "role": "Edge Watchdog & Sensor Inference Node",
+      "hardware": "NVIDIA Jetson Orin Nano Developer Kit",
+      "arch": "aarch64 (Ubuntu 22.04 LTS JetPack 6.0)",
+      "memory": "8 GB 128-bit LPDDR5 (68 GB/s bandwidth)",
+      "storage": "512 GB M.2 NVMe SSD",
+      "accelerator": "1024-core NVIDIA Ampere GPU + 32 Tensor Cores (40 TOPS)",
+      "tailscale_ip": "100.82.14.40",
+      "status": "STANDBY",
+      "uptime": "99.95%",
+      "workloads": [
+        "Edge Telemetry Heartbeat",
+        "Low-Power Vision Pipeline",
+        "VSS Event Monitoring",
+        "Failover Mesh Pings"
+      ],
+      "affinity_tags": [
+        "edge",
+        "low-power",
+        "sensor",
+        "jetson",
+        "arm64",
+        "embedded",
+        "vision"
+      ],
+      "tools": {
+        "python": "3.10.12",
+        "node": "v20.14.0",
+        "git": "2.43.0",
+        "claude": "n/a",
+        "gemini": "n/a",
+        "uv": "0.4.10",
+        "rust": "1.79.0",
+        "docker": "26.1.3"
+      }
+    }
+  ],
+  "primitives": [
+    {
+      "id": "M1",
+      "name": "Swarm Dispatch",
+      "module": "src/dispatch.py",
+      "description": "Fan-out/fan-in task orchestration across mesh nodes via SSH. Dispatches a task to one or more machines, executes via subprocess, and collects structured results.",
+      "invariant": "Topology-aware dispatch respects machine capability profiles and never forces tasks to incompatible architectures.",
+      "dependencies": [
+        "subprocess",
+        "json",
+        "pathlib",
+        "ssh"
+      ],
+      "status": "Formalized"
+    },
+    {
+      "id": "M2",
+      "name": "File Transfer",
+      "module": "src/transfer.py",
+      "description": "SCP/rsync-based file movement between mesh nodes with SHA256 checksum verification. A transfer is never considered complete until integrity matches.",
+      "invariant": "Transfer verification \u2014 checksum mismatch is a hard failure, never an unverified success.",
+      "dependencies": [
+        "subprocess",
+        "hashlib",
+        "pathlib",
+        "scp/rsync"
+      ],
+      "status": "Formalized"
+    },
+    {
+      "id": "M3",
+      "name": "Config Drift Detection",
+      "module": "src/drift.py",
+      "description": "Compare tool versions, settings, and environment state across mesh nodes. Read-only and strictly idempotent \u2014 never mutates target machine state.",
+      "invariant": "Idempotent drift detection \u2014 running drift detection never mutates state.",
+      "dependencies": [
+        "subprocess",
+        "json",
+        "difflib"
+      ],
+      "status": "Formalized"
+    },
+    {
+      "id": "M4",
+      "name": "Fleet Health",
+      "module": "src/health.py",
+      "description": "Unified health checks across all machines: disk usage, CPU load, GPU thermals, running background services, and bus sync status.",
+      "invariant": "Read-only health checks \u2014 zero state mutation on target machines.",
+      "dependencies": [
+        "subprocess",
+        "json",
+        "platform"
+      ],
+      "status": "Formalized"
+    },
+    {
+      "id": "M5",
+      "name": "Machine Inventory",
+      "module": "src/inventory.py",
+      "description": "Hardware and software inventory per machine with diff capability to compare across the mesh (CPU, GPU, memory, disk, OS, and toolchains).",
+      "invariant": "Inventory is a snapshot \u2014 read-only, non-invasive, no state mutation.",
+      "dependencies": [
+        "subprocess",
+        "json",
+        "platform"
+      ],
+      "status": "Formalized"
+    },
+    {
+      "id": "M6",
+      "name": "Skill Sync",
+      "module": "src/skill_sync.py",
+      "description": "Push governed skills, git hooks, and configurations to all mesh nodes to maintain behavioral alignment across agent runtimes.",
+      "invariant": "Skill sync is opt-in, verified, and explicit \u2014 never silent or automatic.",
+      "dependencies": [
+        "subprocess",
+        "pathlib",
+        "hashlib",
+        "rsync"
+      ],
+      "status": "Formalized"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "task_cuda_finetune",
+      "name": "CUDA LLM 4-bit LoRA Fine-Tuning",
+      "tags": [
+        "cuda",
+        "gpu",
+        "heavy-compute"
+      ],
+      "recommended": "anvil",
+      "rationale": "Requires NVIDIA RTX 3080 Ti (12GB VRAM) and native CUDA 12.6 driver support for FlashAttention and TensorRT."
+    },
+    {
+      "id": "task_ci_matrix",
+      "name": "Continuous 24/7 CI Test Suite Execution",
+      "tags": [
+        "ci",
+        "services",
+        "arm64"
+      ],
+      "recommended": "nodezero",
+      "rationale": "Mac Mini M4 Pro operates 24/7 with zero thermal throttling, high single-core performance, and uninterrupted network uptime."
+    },
+    {
+      "id": "task_operator_ui",
+      "name": "Interactive Agent Pairing & UI Review",
+      "tags": [
+        "interactive",
+        "operator",
+        "darwin"
+      ],
+      "recommended": "mbp-m2",
+      "rationale": "MacBook Pro M2 Max is the primary human-in-the-loop workstation with Retina display and local shell tooling."
+    },
+    {
+      "id": "task_edge_sentinel",
+      "name": "Edge Camera Stream Telemetry & VSS Watchdog",
+      "tags": [
+        "edge",
+        "low-power",
+        "sensor",
+        "jetson"
+      ],
+      "recommended": "jetson-edge",
+      "rationale": "Low-power Jetson Orin Nano with hardware video decoders and dedicated Tensor Cores operates at under 15W TDP."
+    },
+    {
+      "id": "task_vllm_local",
+      "name": "High-Context Local LLM Inference (vLLM)",
+      "tags": [
+        "inference",
+        "services"
+      ],
+      "recommended": "nodezero",
+      "rationale": "64GB Unified Memory with 273 GB/s memory bandwidth fits large context windows (32k+) with zero PCIe bottleneck."
+    }
+  ]
+}

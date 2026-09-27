@@ -46,6 +46,8 @@ _state/
 .kernel/
 reports/*.html
 reports/*.json
+_between/
+_external/
 
 # IDE
 .idea/
