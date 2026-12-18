@@ -6,7 +6,7 @@ Multi-machine agent coordination for distributed AI fleets. Swarm dispatch, file
 
 A framework for coordinating AI agents across multiple machines (laptops, desktops, servers, edge devices). Currently operational across a 3-machine mesh (MacBook Pro, Windows desktop, Mac Mini server) with plans for edge expansion.
 
-**Extraction status: NEEDS FORMALIZATION** -- Currently ad-hoc scripts and skills in founder-mode. The patterns are proven but not packaged.
+**Extraction status: NEEDS FORMALIZATION** -- Currently ad-hoc scripts and skills in the archived founder-mode repository (scavenge-only). The patterns are proven but not packaged.
 
 ## Capabilities
 
