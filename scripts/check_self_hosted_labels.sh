@@ -9,6 +9,7 @@
 #           [self-hosted, Linux]       (hummbl-runner-isolated)
 # Disallowed: everything else with `self-hosted` in runs-on
 #
+# Requires Ruby 3.1+ with the standard Psych YAML parser.
 # Usage:
 #   bash scripts/check_self_hosted_labels.sh [path/to/file.yml ...]
 #   bash scripts/check_self_hosted_labels.sh .github/workflows/  # directory
@@ -18,7 +19,7 @@
 #   1 = one or more disallowed labels found
 set -euo pipefail
 
-VIOLATIONS=0
+shopt -s nullglob dotglob
 FILES=()
 
 if [ "$#" -eq 0 ]; then
@@ -45,27 +46,36 @@ if [ "${#FILES[@]}" -eq 0 ]; then
   exit 0
 fi
 
-for f in "${FILES[@]}"; do
-  while IFS= read -r line; do
-    lineno=$(echo "$line" | cut -d: -f1)
-    content=$(echo "$line" | cut -d: -f2-)
-    # Approved: [self-hosted, Windows, X64] or [self-hosted, Linux]
-    if echo "$content" | grep -qE 'runs-on:\s*\[self-hosted,\s*Windows,\s*X64\]'; then
-      echo "  APPROVED  $f:L$lineno: $content"
-    elif echo "$content" | grep -qE 'runs-on:\s*\[self-hosted,\s*Linux\]'; then
-      echo "  APPROVED  $f:L$lineno: $content"
-    else
-      echo "  VIOLATION $f:L$lineno: $content"
-      VIOLATIONS=$((VIOLATIONS + 1))
-    fi
-  done < <(grep -nE '^\s*runs-on:.*self-hosted' "$f" || true)
-done
-
-if [ "$VIOLATIONS" -gt 0 ]; then
-  echo ""
-  echo "FAIL: $VIOLATIONS disallowed self-hosted label(s) found."
-  echo "Use 'runs-on: ubuntu-latest' instead, or add 'timeout-minutes: 10'."
-  echo "Approved self-hosted patterns: [self-hosted, Windows, X64], [self-hosted, Linux]"
-  exit 1
-fi
-echo "PASS: no disallowed self-hosted labels."
+# Parse job definitions, including flow and block forms of lists and maps.
+# This is a static label check. It does not evaluate Actions expressions.
+ruby -rpsych - "${FILES[@]}" <<'RUBY'
+approved = [%w[self-hosted Windows X64], %w[self-hosted Linux]]
+violations = 0
+ARGV.each do |path|
+  begin
+    doc = Psych.safe_load_file(path, aliases: true)
+  rescue Psych::Exception, SystemCallError
+    abort "Cannot parse workflow #{path.inspect}"
+  end
+  unless doc.is_a?(Hash) && doc["jobs"].is_a?(Hash)
+    abort "Missing jobs in #{path.inspect}"
+  end
+  doc["jobs"].each do |name, job|
+    abort "Invalid job in #{path.inspect}" unless job.is_a?(Hash)
+    next unless job.key?("runs-on")
+    runner = job["runs-on"]
+    labels = runner.is_a?(Hash) ? runner["labels"] : runner
+    next if labels.nil? && runner.is_a?(Hash) && runner.key?("group")
+    labels = [labels] unless labels.is_a?(Array)
+    unless !labels.empty? && labels.all? { |label| label.is_a?(String) }
+      abort "Invalid runner labels in #{path.inspect}"
+    end
+    next unless labels.any? { |label| label.downcase.include?("self-hosted") }
+    next if approved.include?(labels)
+    warn "Disallowed self-hosted labels in #{path.inspect}, job #{name.inspect}"
+    violations += 1
+  end
+end
+abort "FAIL: #{violations} disallowed self-hosted runner selection(s)." if violations.positive?
+puts "PASS: no disallowed self-hosted labels."
+RUBY

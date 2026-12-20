@@ -27,8 +27,9 @@ jobs:
           }
           Select-String -Path README.md -Pattern "Extraction status" -Quiet | ForEach-Object { if (-not $_) { throw "README missing lifecycle status" } }
           Select-String -Path CLAUDE.md -Pattern "Python 3.11" -Quiet | ForEach-Object { if (-not $_) { throw "CLAUDE.md missing Python convention" } }
-          $tracked = git ls-files
+          $tracked = git ls-files -z
           if ($LASTEXITCODE -ne 0) { throw "Cannot enumerate tracked files" }
-          $forbidden = $tracked | Where-Object { $_ -match '(^|/)(\.env|.+\.(pem|key))$' } | Select-Object -First 1
-          if ($forbidden) { throw "Forbidden secret-like tracked file present: $forbidden" }
+          $paths = ($tracked -join "`n") -split "`0"
+          $forbidden = $paths | Where-Object { $_ -match '(?s)(^|/)(\.env|.+\.(pem|key))$' } | Select-Object -First 1
+          if ($forbidden) { throw "Forbidden secret-like tracked file present" }
           "docs lifecycle validation passed"
