@@ -6,6 +6,9 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   docs-lifecycle:
     runs-on: windows-latest
@@ -13,6 +16,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Validate docs lifecycle surface
         shell: powershell
@@ -22,7 +27,9 @@ jobs:
           }
           Select-String -Path README.md -Pattern "Extraction status" -Quiet | ForEach-Object { if (-not $_) { throw "README missing lifecycle status" } }
           Select-String -Path CLAUDE.md -Pattern "Python 3.11" -Quiet | ForEach-Object { if (-not $_) { throw "CLAUDE.md missing Python convention" } }
-          $tracked = git ls-files
-          $forbidden = $tracked | Where-Object { $_ -match '(^|/)(\.env|.+\.(pem|key))$' } | Select-Object -First 1
-          if ($forbidden) { throw "Forbidden secret-like tracked file present: $forbidden" }
+          $tracked = git ls-files -z
+          if ($LASTEXITCODE -ne 0) { throw "Cannot enumerate tracked files" }
+          $paths = ($tracked -join "`n") -split "`0"
+          $forbidden = $paths | Where-Object { $_ -match '(?s)(^|/)(\.env|.+\.(pem|key))$' } | Select-Object -First 1
+          if ($forbidden) { throw "Forbidden secret-like tracked file present" }
           "docs lifecycle validation passed"
