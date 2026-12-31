@@ -95,4 +95,4 @@ with tests.
 
 ---
 
-_Copyright 2026 HUMMBL. All rights reserved._
+_Copyright 2026 Reuben Bowlby. All rights reserved._
